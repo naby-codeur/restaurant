@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test de Performance - Le Gourmet</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        
+        .test-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .test-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .metric-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #007bff;
+            text-align: center;
+        }
+        
+        .metric-card.good {
+            border-left-color: #28a745;
+        }
+        
+        .metric-card.warning {
+            border-left-color: #ffc107;
+        }
+        
+        .metric-card.bad {
+            border-left-color: #dc3545;
+        }
+        
+        .metric-value {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .metric-label {
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+        
+        .test-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .test-btn {
+            padding: 10px 20px;
+            border: none;
+            background: #007bff;
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .test-btn:hover {
+            background: #0056b3;
+        }
+        
+        .test-results {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+        
+        .test-results h3 {
+            margin-top: 0;
+        }
+        
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #dee2e6;
+        }
+        
+        .result-item:last-child {
+            border-bottom: none;
+        }
+        
+        .result-label {
+            font-weight: 500;
+        }
+        
+        .result-value {
+            color: #6c757d;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background: #e9ecef;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #28a745, #20c997);
+            transition: width 0.3s ease;
+        }
+        
+        .recommendations {
+            background: #e3f2fd;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            border-left: 4px solid #2196f3;
+        }
+        
+        .recommendations h3 {
+            margin-top: 0;
+            color: #1976d2;
+        }
+        
+        .recommendations ul {
+            margin: 0;
+            padding-left: 20px;
+        }
+        
+        .recommendations li {
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <div class="test-header">
+            <h1>⚡ Test de Performance - Le Gourmet</h1>
+            <p>Analysez les performances de votre site web</p>
+        </div>
+        
+        <div class="test-buttons">
+            <button class="test-btn" onclick="runPerformanceTest()">🚀 Lancer le Test</button>
+            <button class="test-btn" onclick="testPageLoad()">📄 Test de Chargement</button>
+            <button class="test-btn" onclick="testAnimations()">🎬 Test d'Animations</button>
+            <button class="test-btn" onclick="testImages()">🖼️ Test d'Images</button>
+            <button class="test-btn" onclick="generateReport()">📊 Générer Rapport</button>
+        </div>
+        
+        <div class="metrics-grid" id="metrics-grid">
+            <div class="metric-card" id="load-time">
+                <div class="metric-value">-</div>
+                <div class="metric-label">Temps de Chargement</div>
+            </div>
+            
+            <div class="metric-card" id="first-paint">
+                <div class="metric-value">-</div>
+                <div class="metric-label">First Paint</div>
+            </div>
+            
+            <div class="metric-card" id="first-contentful-paint">
+                <div class="metric-value">-</div>
+                <div class="metric-label">First Contentful Paint</div>
+            </div>
+            
+            <div class="metric-card" id="largest-contentful-paint">
+                <div class="metric-value">-</div>
+                <div class="metric-label">Largest Contentful Paint</div>
+            </div>
+            
+            <div class="metric-card" id="cumulative-layout-shift">
+                <div class="metric-value">-</div>
+                <div class="metric-label">Cumulative Layout Shift</div>
+            </div>
+            
+            <div class="metric-card" id="first-input-delay">
+                <div class="metric-value">-</div>
+                <div class="metric-label">First Input Delay</div>
+            </div>
+        </div>
+        
+        <div class="test-results" id="test-results" style="display: none;">
+            <h3>📊 Résultats Détaillés</h3>
+            <div id="results-content"></div>
+        </div>
+        
+        <div class="recommendations" id="recommendations" style="display: none;">
+            <h3>💡 Recommandations</h3>
+            <ul id="recommendations-list"></ul>
+        </div>
+    </div>
+    
+    <script>
+        let performanceData = {};
+        
+        // Fonction principale de test de performance
+        function runPerformanceTest() {
+            console.log('🚀 Lancement du test de performance...');
+            
+            // Attendre que la page soit complètement chargée
+            if (document.readyState === 'complete') {
+                collectPerformanceMetrics();
+            } else {
+                window.addEventListener('load', collectPerformanceMetrics);
+            }
+        }
+        
+        // Collecter les métriques de performance
+        function collectPerformanceMetrics() {
+            const navigation = performance.getEntriesByType('navigation')[0];
+            const paintEntries = performance.getEntriesByType('paint');
+            
+            // Temps de chargement
+            const loadTime = navigation.loadEventEnd - navigation.loadEventStart;
+            
+            // First Paint et First Contentful Paint
+            const firstPaint = paintEntries.find(entry => entry.name === 'first-paint');
+            const firstContentfulPaint = paintEntries.find(entry => entry.name === 'first-contentful-paint');
+            
+            // Collecter les métriques Web Vitals
+            collectWebVitals();
+            
+            // Mettre à jour l'affichage
+            updateMetricCard('load-time', loadTime, 'ms');
+            updateMetricCard('first-paint', firstPaint ? firstPaint.startTime : 0, 'ms');
+            updateMetricCard('first-contentful-paint', firstContentfulPaint ? firstContentfulPaint.startTime : 0, 'ms');
+            
+            // Stocker les données
+            performanceData = {
+                loadTime: loadTime,
+                firstPaint: firstPaint ? firstPaint.startTime : 0,
+                firstContentfulPaint: firstContentfulPaint ? firstContentfulPaint.startTime : 0,
+                timestamp: Date.now()
+            };
+            
+            // Afficher les résultats détaillés
+            showDetailedResults();
+            generateRecommendations();
+        }
+        
+        // Collecter les Web Vitals
+        function collectWebVitals() {
+            // Largest Contentful Paint (LCP)
+            new PerformanceObserver((entryList) => {
+                const entries = entryList.getEntries();
+                const lastEntry = entries[entries.length - 1];
+                updateMetricCard('largest-contentful-paint', lastEntry.startTime, 'ms');
+                performanceData.lcp = lastEntry.startTime;
+            }).observe({ entryTypes: ['largest-contentful-paint'] });
+            
+            // Cumulative Layout Shift (CLS)
+            let clsValue = 0;
+            new PerformanceObserver((entryList) => {
+                for (const entry of entryList.getEntries()) {
+                    if (!entry.hadRecentInput) {
+                        clsValue += entry.value;
+                    }
+                }
+                updateMetricCard('cumulative-layout-shift', clsValue, '');
+                performanceData.cls = clsValue;
+            }).observe({ entryTypes: ['layout-shift'] });
+            
+            // First Input Delay (FID)
+            new PerformanceObserver((entryList) => {
+                for (const entry of entryList.getEntries()) {
+                    updateMetricCard('first-input-delay', entry.processingStart - entry.startTime, 'ms');
+                    performanceData.fid = entry.processingStart - entry.startTime;
+                }
+            }).observe({ entryTypes: ['first-input'] });
+        }
+        
+        // Mettre à jour une carte de métrique
+        function updateMetricCard(id, value, unit) {
+            const card = document.getElementById(id);
+            const valueElement = card.querySelector('.metric-value');
+            
+            if (value === 0 || value === '-') {
+                valueElement.textContent = '-';
+                card.className = 'metric-card';
+                return;
+            }
+            
+            valueElement.textContent = Math.round(value) + (unit ? ' ' + unit : '');
+            
+            // Déterminer la couleur selon la performance
+            const thresholds = getThresholds(id);
+            if (value <= thresholds.good) {
+                card.className = 'metric-card good';
+            } else if (value <= thresholds.warning) {
+                card.className = 'metric-card warning';
+            } else {
+                card.className = 'metric-card bad';
+            }
+        }
+        
+        // Obtenir les seuils de performance
+        function getThresholds(metricId) {
+            const thresholds = {
+                'load-time': { good: 1000, warning: 3000 },
+                'first-paint': { good: 1000, warning: 2500 },
+                'first-contentful-paint': { good: 1800, warning: 3000 },
+                'largest-contentful-paint': { good: 2500, warning: 4000 },
+                'cumulative-layout-shift': { good: 0.1, warning: 0.25 },
+                'first-input-delay': { good: 100, warning: 300 }
+            };
+            return thresholds[metricId] || { good: 0, warning: 0 };
+        }
+        
+        // Afficher les résultats détaillés
+        function showDetailedResults() {
+            const resultsDiv = document.getElementById('test-results');
+            const contentDiv = document.getElementById('results-content');
+            
+            const results = [
+                { label: 'Temps de chargement total', value: performanceData.loadTime + ' ms' },
+                { label: 'First Paint', value: performanceData.firstPaint + ' ms' },
+                { label: 'First Contentful Paint', value: performanceData.firstContentfulPaint + ' ms' },
+                { label: 'Largest Contentful Paint', value: (performanceData.lcp || 0) + ' ms' },
+                { label: 'Cumulative Layout Shift', value: (performanceData.cls || 0).toFixed(3) },
+                { label: 'First Input Delay', value: (performanceData.fid || 0) + ' ms' },
+                { label: 'Nombre de ressources', value: performance.getEntriesByType('resource').length },
+                { label: 'Taille totale des ressources', value: calculateTotalSize() + ' KB' }
+            ];
+            
+            contentDiv.innerHTML = results.map(result => `
+                <div class="result-item">
+                    <span class="result-label">${result.label}</span>
+                    <span class="result-value">${result.value}</span>
+                </div>
+            `).join('');
+            
+            resultsDiv.style.display = 'block';
+        }
+        
+        // Calculer la taille totale des ressources
+        function calculateTotalSize() {
+            const resources = performance.getEntriesByType('resource');
+            const totalSize = resources.reduce((total, resource) => {
+                return total + (resource.transferSize || 0);
+            }, 0);
+            return Math.round(totalSize / 1024);
+        }
+        
+        // Générer des recommandations
+        function generateRecommendations() {
+            const recommendations = [];
+            
+            // Vérifier le temps de chargement
+            if (performanceData.loadTime > 3000) {
+                recommendations.push('Optimiser le temps de chargement en minifiant les fichiers CSS/JS');
+            }
+            
+            // Vérifier le First Contentful Paint
+            if (performanceData.firstContentfulPaint > 3000) {
+                recommendations.push('Améliorer le First Contentful Paint en optimisant les ressources critiques');
+            }
+            
+            // Vérifier le Cumulative Layout Shift
+            if (performanceData.cls > 0.25) {
+                recommendations.push('Réduire le Cumulative Layout Shift en définissant des dimensions fixes pour les images');
+            }
+            
+            // Vérifier la taille des ressources
+            const totalSize = calculateTotalSize();
+            if (totalSize > 1000) {
+                recommendations.push('Compresser les images et optimiser les ressources pour réduire la taille totale');
+            }
+            
+            // Recommandations générales
+            recommendations.push('Utiliser le lazy loading pour les images non critiques');
+            recommendations.push('Implémenter la mise en cache des ressources statiques');
+            recommendations.push('Utiliser un CDN pour les ressources externes');
+            
+            const recommendationsDiv = document.getElementById('recommendations');
+            const listDiv = document.getElementById('recommendations-list');
+            
+            listDiv.innerHTML = recommendations.map(rec => `<li>${rec}</li>`).join('');
+            recommendationsDiv.style.display = 'block';
+        }
+        
+        // Test de chargement de page
+        function testPageLoad() {
+            console.log('📄 Test de chargement de page...');
+            
+            const startTime = performance.now();
+            
+            // Simuler le chargement d'une page
+            fetch('index.html')
+                .then(response => {
+                    const endTime = performance.now();
+                    const loadTime = endTime - startTime;
+                    
+                    console.log(`Temps de chargement: ${loadTime.toFixed(2)} ms`);
+                    alert(`Page chargée en ${loadTime.toFixed(2)} ms`);
+                })
+                .catch(error => {
+                    console.error('Erreur de chargement:', error);
+                });
+        }
+        
+        // Test d'animations
+        function testAnimations() {
+            console.log('🎬 Test d\'animations...');
+            
+            const testElement = document.createElement('div');
+            testElement.style.cssText = `
+                position: fixed;
+                top: 50%;
+                left: 50%;
+                width: 100px;
+                height: 100px;
+                background: #007bff;
+                transform: translate(-50%, -50%);
+                transition: all 0.3s ease;
+            `;
+            document.body.appendChild(testElement);
+            
+            // Mesurer les performances d'animation
+            const startTime = performance.now();
+            
+            testElement.style.transform = 'translate(-50%, -50%) scale(2) rotate(180deg)';
+            
+            testElement.addEventListener('transitionend', () => {
+                const endTime = performance.now();
+                const animationTime = endTime - startTime;
+                
+                console.log(`Animation terminée en ${animationTime.toFixed(2)} ms`);
+                
+                // Nettoyer
+                document.body.removeChild(testElement);
+            });
+        }
+        
+        // Test d'images
+        function testImages() {
+            console.log('🖼️ Test d\'images...');
+            
+            const images = document.querySelectorAll('img');
+            const results = [];
+            
+            images.forEach((img, index) => {
+                const startTime = performance.now();
+                
+                img.addEventListener('load', () => {
+                    const endTime = performance.now();
+                    const loadTime = endTime - startTime;
+                    
+                    results.push({
+                        src: img.src,
+                        loadTime: loadTime,
+                        size: img.naturalWidth + 'x' + img.naturalHeight
+                    });
+                    
+                    if (results.length === images.length) {
+                        console.log('Résultats du test d\'images:', results);
+                        showImageResults(results);
+                    }
+                });
+            });
+        }
+        
+        // Afficher les résultats du test d'images
+        function showImageResults(results) {
+            const totalTime = results.reduce((sum, result) => sum + result.loadTime, 0);
+            const avgTime = totalTime / results.length;
+            
+            alert(`Test d'images terminé:\n- ${results.length} images testées\n- Temps moyen: ${avgTime.toFixed(2)} ms\n- Temps total: ${totalTime.toFixed(2)} ms`);
+        }
+        
+        // Générer un rapport complet
+        function generateReport() {
+            console.log('📊 Génération du rapport...');
+            
+            const report = {
+                timestamp: new Date().toISOString(),
+                url: window.location.href,
+                userAgent: navigator.userAgent,
+                performance: performanceData,
+                resources: {
+                    total: performance.getEntriesByType('resource').length,
+                    totalSize: calculateTotalSize()
+                },
+                recommendations: document.getElementById('recommendations-list').innerHTML
+            };
+            
+            // Afficher le rapport
+            const reportWindow = window.open('', '_blank');
+            reportWindow.document.write(`
+                <html>
+                <head><title>Rapport de Performance - Le Gourmet</title></head>
+                <body>
+                    <h1>Rapport de Performance</h1>
+                    <pre>${JSON.stringify(report, null, 2)}</pre>
+                </body>
+                </html>
+            `);
+        }
+        
+        // Lancer automatiquement le test au chargement
+        window.addEventListener('load', () => {
+            setTimeout(runPerformanceTest, 1000);
+        });
+    </script>
+</body>
+</html>
+
